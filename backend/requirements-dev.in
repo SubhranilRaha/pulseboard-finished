@@ -1,0 +1,5 @@
+# Everything in requirements.in, plus the tools for testing and linting.
+-r requirements.in
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.8

@@ -1,0 +1,5 @@
+# Use LF line endings on every operating system, including Windows.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary

@@ -1,0 +1,7 @@
+# Direct dependencies. requirements.txt is the full lock file generated from this file.
+fastapi==0.168.4
+httpx==0.28.1
+psycopg[binary]==3.3.11
+pydantic-settings==2.16.4
+sqlalchemy==2.1.10
+uvicorn==0.58.0
