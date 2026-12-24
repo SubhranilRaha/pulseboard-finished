@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: pulseboard-production
+resources:
+  - namespace.yaml
+  - ../../base
+configMapGenerator:
+  - name: pulseboard-config
+    literals:
+      - APP_ENV=production
+# A pipeline changes these with "kustomize edit set image". See the README.
+images:
+  - name: pulseboard-backend
+    newTag: local
+  - name: pulseboard-frontend
+    newTag: local

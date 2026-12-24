@@ -1,0 +1,8 @@
+# Shared by all environments. Do not deploy this folder directly:
+# the overlays add the namespace, the image tags and the "pulseboard-config" ConfigMap.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - db.yaml
+  - backend.yaml
+  - frontend.yaml

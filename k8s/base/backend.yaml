@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  # Keep this at 1. The checker runs inside the backend, so with 2 replicas
+  # every monitor would be checked twice.
+  replicas: 1
+  strategy:
+    type: Recreate # stop the old pod first, for the same reason
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: backend
+          image: pulseboard-backend
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: pulseboard-config # APP_ENV, created by each overlay
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: pulseboard-db
+                  key: password
+            - name: DATABASE_URL
+              value: postgresql+psycopg://pulseboard:$(DB_PASSWORD)@db:5432/pulseboard
+          ports:
+            - containerPort: 8000
+          # Gives the backend 2 minutes to start, because it waits for the database.
+          startupProbe:
+            httpGet:
+              path: /api/version
+              port: 8000
+            periodSeconds: 3
+            failureThreshold: 40
+          # Not ready = gets no traffic. Checks the database too.
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            periodSeconds: 5
+            timeoutSeconds: 3
+          # Not alive = restarted. Does not check the database, because restarting
+          # the backend would not repair it.
+          livenessProbe:
+            httpGet:
+              path: /api/version
+              port: 8000
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend # nginx in the frontend image sends /api to this name
+spec:
+  selector:
+    app: backend
+  ports:
+    - port: 8000
