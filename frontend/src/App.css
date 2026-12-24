@@ -1,0 +1,281 @@
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#f4f6f8, #0f1419);
+  --surface: light-dark(#ffffff, #1a2129);
+  --border: light-dark(#dde3e9, #2d3742);
+  --text: light-dark(#17202a, #e8edf2);
+  --muted: light-dark(#5b6875, #9aa7b4);
+  --up: light-dark(#15803d, #4ade80);
+  --up-soft: light-dark(#dcfce7, #14331f);
+  --down: light-dark(#b91c1c, #f87171);
+  --down-soft: light-dark(#fee2e2, #3d1a1a);
+  --bar-up: #22c55e;
+  --bar-down: #ef4444;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+/* Page layout */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1040px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 32px 20px 20px;
+}
+
+main {
+  display: grid;
+  gap: 20px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.header h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.6rem;
+}
+
+.summary {
+  color: var(--muted);
+}
+
+.summary-down {
+  color: var(--down);
+  font-weight: 600;
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: 12px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* Form and buttons */
+
+.add-form {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  align-items: end;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.add-form label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+input,
+button {
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover:enabled {
+  border-color: var(--muted);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--up);
+  outline-offset: 2px;
+}
+
+.button-primary {
+  border-color: transparent;
+  background: #15803d;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.button-danger,
+.form-error,
+.card-error {
+  color: var(--down);
+}
+
+.form-error,
+.card-error {
+  grid-column: 1 / -1;
+  font-size: 0.9rem;
+}
+
+/* Loading, empty and error messages */
+
+.message {
+  padding: 40px 20px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.message h2 {
+  color: var(--text);
+  font-size: 1.1rem;
+}
+
+.message-error {
+  padding: 12px 20px;
+  border: 1px solid var(--down);
+  background: var(--down-soft);
+  color: var(--down);
+}
+
+/* Monitors */
+
+.monitors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  gap: 16px 12px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.card-title {
+  min-width: 0;
+}
+
+.card-title h2 {
+  overflow-wrap: anywhere;
+  font-size: 1.05rem;
+}
+
+.card-title a {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status {
+  align-self: start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--border);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.status-up {
+  background: var(--up-soft);
+  color: var(--up);
+}
+
+.status-down {
+  background: var(--down-soft);
+  color: var(--down);
+}
+
+.numbers {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr 1fr;
+}
+
+.numbers dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.numbers dd {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.bars {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 3px;
+  height: 28px;
+}
+
+.bar {
+  flex: 1;
+  border-radius: 3px;
+  background: var(--border);
+}
+
+.bar-up {
+  background: var(--bar-up);
+}
+
+.bar-down {
+  background: var(--bar-down);
+}
+
+.actions {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .add-form {
+    grid-template-columns: 1fr;
+  }
+}
