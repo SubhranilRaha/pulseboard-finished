@@ -1,0 +1,91 @@
+name: Reusable deploy
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: staging or production
+        type: string
+        required: true
+    secrets:
+      DB_PASSWORD:
+        required: true
+
+jobs:
+  deploy:
+    name: Deploy to ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      NAMESPACE: pulseboard-${{ inputs.environment }}
+      OVERLAY: k8s/overlays/${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the secret exists
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          if [ -z "$DB_PASSWORD" ]; then
+            echo "::error::Add a repository secret named DB_PASSWORD first."
+            exit 1
+          fi
+
+      - name: Work out the image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - name: Create a temporary Kubernetes cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: pulseboard
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Load this commit's images into the cluster
+        run: |
+          for service in backend frontend; do
+            docker pull "$IMAGE/$service:$GITHUB_SHA"
+            kind load docker-image "$IMAGE/$service:$GITHUB_SHA" --name pulseboard
+          done
+
+      - name: Use these images in the manifests
+        working-directory: ${{ env.OVERLAY }}
+        run: |
+          kustomize edit set image \
+            "pulseboard-backend=$IMAGE/backend:$GITHUB_SHA" \
+            "pulseboard-frontend=$IMAGE/frontend:$GITHUB_SHA"
+
+      - name: Create the namespace and the database password
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          kubectl apply -f "$OVERLAY/namespace.yaml"
+          kubectl -n "$NAMESPACE" create secret generic pulseboard-db \
+            --from-literal=password="$DB_PASSWORD"
+
+      - name: Deploy
+        run: |
+          kubectl apply -k "$OVERLAY"
+          for name in db backend frontend; do
+            kubectl -n "$NAMESPACE" rollout status "deployment/$name" --timeout=180s
+          done
+
+      - name: Check the running version
+        run: |
+          kubectl -n "$NAMESPACE" port-forward service/frontend 8080:8080 &
+          curl -sS --fail --retry 10 --retry-delay 2 --retry-all-errors \
+            http://localhost:8080/api/version | tee version.json
+          grep -q "${GITHUB_SHA:0:7}" version.json
+          echo "Running in $NAMESPACE: $(cat version.json)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Show what went wrong
+        if: failure()
+        run: |
+          kubectl get pods -A || true
+          kubectl -n "$NAMESPACE" get events --sort-by=.lastTimestamp || true
+          kubectl -n "$NAMESPACE" logs deployment/backend --tail=50 || true

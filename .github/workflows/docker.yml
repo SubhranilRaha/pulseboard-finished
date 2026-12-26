@@ -38,6 +38,7 @@ jobs:
         with:
           context: ${{ matrix.service }}
           push: true
+          provenance: false
           tags: |
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:latest
