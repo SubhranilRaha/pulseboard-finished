@@ -1,0 +1,32 @@
+name: AWS login with OIDC
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Log in to AWS without a stored key
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ap-south-1
+          mask-aws-account-id: true
+
+      - name: Who am I in AWS?
+        run: aws sts get-caller-identity
+
+      - uses: hashicorp/setup-terraform@v4
+
+      - name: Plan only, nothing is created
+        working-directory: terraform
+        run: |
+          terraform init -input=false
+          terraform plan -input=false
